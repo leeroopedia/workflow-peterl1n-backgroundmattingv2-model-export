@@ -1,0 +1,59 @@
+# BackgroundMattingV2 Model Export Configuration
+# ================================================
+# Default parameters for exporting trained matting models.
+
+# --- Model Configuration ---
+model:
+  # Model type: "mattingbase" or "mattingrefine"
+  type: mattingrefine
+
+  # Backbone architecture: "resnet50", "resnet101", or "mobilenetv2"
+  backbone: resnet50
+
+  # Path to the trained checkpoint file (.pth)
+  checkpoint: null  # REQUIRED: set this to your checkpoint path
+
+  # Image downsample scale for backbone (MattingRefine only)
+  backbone_scale: 0.25
+
+  # Refinement parameters (MattingRefine only)
+  refine:
+    # Mode: "full", "sampling", or "thresholding"
+    mode: sampling
+    # Number of pixels to refine in sampling mode
+    sample_pixels: 80000
+    # Error threshold for thresholding mode
+    threshold: 0.1
+    # Refiner convolution kernel size (1 or 3)
+    kernel_size: 3
+
+# --- TorchScript Export ---
+torchscript:
+  # Output file path
+  output: output/model_torchscript.pth
+  # Precision: "float32" or "float16"
+  precision: float32
+
+# --- ONNX Export ---
+onnx:
+  # Output file path
+  output: output/model.onnx
+  # Precision: "float32" or "float16"
+  precision: float32
+  # Device for export computation: "cpu" or "cuda"
+  device: cpu
+  # ONNX opset version (11 or 12 recommended)
+  opset_version: 12
+  # Apply constant folding optimization
+  constant_folding: true
+  # Print verbose export information
+  verbose: false
+  # Validate exported model against PyTorch output
+  validate: true
+
+  # ONNX compatibility options for patch-based refinement
+  compatibility:
+    # Patch crop method: "unfold" (PyTorch only), "roi_align" (recommended), "gather"
+    patch_crop_method: roi_align
+    # Patch replace method: "scatter_nd" (faster), "scatter_element" (wider support)
+    patch_replace_method: scatter_element
